@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Kaun Banega Crorepati</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:radial-gradient(circle,#152e7a 0%,#07143d 60%,#020814 100%);
+            color:white;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .game{
+            width:900px;
+            max-width:95%;
+            text-align:center;
+        }
+
+        h1{
+            color:#ffd700;
+            margin-bottom:15px;
+            font-size:42px;
+            text-shadow:0 0 15px gold;
+        }
+
+        .score{
+            display:inline-block;
+            padding:10px 30px;
+            border:2px solid gold;
+            border-radius:40px;
+            color:#ffd700;
+            font-size:24px;
+            margin-bottom:35px;
+            background:#091a55;
+            box-shadow:0 0 15px rgba(255,215,0,.4);
+        }
+
+        .question{
+            background:#0b2d87;
+            border:4px solid gold;
+            border-radius:70px;
+            padding:35px;
+            font-size:30px;
+            margin-bottom:45px;
+            box-shadow:0 0 25px rgba(255,215,0,.3);
+        }
+
+        .answers{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:25px;
+        }
+
+        .option{
+            background:linear-gradient(#0f47b7,#06276e);
+            color:white;
+            border:3px solid #f4c542;
+            border-radius:60px;
+            padding:18px;
+            font-size:24px;
+            cursor:pointer;
+            transition:.25s;
+        }
+
+        .option:hover{
+            background:#ff9800;
+            color:black;
+            transform:scale(1.04);
+            box-shadow:0 0 20px orange;
+        }
+
+        .option.correct{
+            background:#00c853;
+            color:white;
+        }
+
+        .option.wrong{
+            background:#d50000;
+            color:white;
+        }
+
+        #result{
+            margin-top:35px;
+            font-size:28px;
+            font-weight:bold;
+            min-height:40px;
+        }
+
+        .bottom{
+            margin-top:40px;
+        }
+
+        .reset{
+            background:#444;
+            color:white;
+            border:none;
+            padding:14px 28px;
+            border-radius:30px;
+            cursor:pointer;
+            font-size:18px;
+        }
+
+        .reset:hover{
+            background:#666;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>Kaun Banega Crorepati</h1>
+
+    <div class="score" id="score"></div>
+
+    <div class="question">
+        {{ target.description }}
+    </div>
+
+    <div class="answers">
+
+        {% for animal in options %}
+
+        <button class="option"
+                onclick="guess(this,'{{ animal.name }}')">
+
+            {{ animal.name }}
+
+        </button>
+
+        {% endfor %}
+
+    </div>
+
+    <div id="result"></div>
+
+    <div class="bottom">
+        <button class="reset" onclick="resetScore()">
+            Reset Score
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const ANSWER="{{ target.name }}";
+
+let score=Number(localStorage.getItem("score")||0);
+
+updateScore();
+
+function updateScore(){
+    document.getElementById("score").innerHTML="⭐ Score : "+score;
+}
+
+function guess(button,selected){
+
+    document.querySelectorAll(".option").forEach(btn=>{
+        btn.disabled=true;
+    });
+
+    fetch("/check",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            selected:selected,
+            answer:ANSWER
+        })
+
+    })
+    .then(r=>r.json())
+    .then(data=>{
+
+        if(data.correct){
+
+            score++;
+
+            localStorage.setItem("score",score);
+
+            button.classList.add("correct");
+
+        }else{
+
+            button.classList.add("wrong");
+
+            document.querySelectorAll(".option").forEach(btn=>{
+
+                if(btn.innerText===ANSWER){
+
+                    btn.classList.add("correct");
+
+                }
+
+            });
+
+        }
+
+        updateScore();
+
+        document.getElementById("result").innerHTML=data.message;
+
+        setTimeout(()=>{
+
+            location.reload();
+
+        },1800);
+
+    });
+
+}
+
+function resetScore(){
+
+    score=0;
+
+    localStorage.setItem("score",0);
+
+    updateScore();
+
+    document.getElementById("result").innerHTML="Score Reset";
+
+}
+
+</script>
+
+</body>
+
+</html>
+

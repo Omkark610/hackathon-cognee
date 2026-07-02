@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Guess the Animal</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            text-align:center;
+            margin-top:40px;
+        }
+
+        button{
+            width:220px;
+            padding:15px;
+            margin:10px;
+            font-size:18px;
+            cursor:pointer;
+        }
+
+        #score{
+            color:blue;
+            margin-bottom:20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Who Wants to Be a Millionaire?</h1>
+
+<h3 id="score">{{ score }}</h3>
+
+<h2>{{ target.description }}</h2>
+
+
+{% for animal in options %}
+
+<button onclick="checkAnswer('{{ animal.name }}')">
+    {{ animal.name }}
+</button>
+
+<br>
+
+{% endfor %}
+
+<br><br>
+
+<button onclick="resetGame()">Reset Game</button>
+
+<script>
+
+const answer = "{{ target.name }}";
+
+function checkAnswer(selected){
+
+    fetch("/check",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            selected:selected,
+            answer:answer
+        })
+
+    })
+
+    .then(response=>response.json())
+
+    .then(data=>{
+
+        alert(data.result);
+
+        document.getElementById("score").innerHTML = data.score;
+
+        setTimeout(function(){
+            location.reload();
+        },800);
+
+    });
+
+}
+
+function resetGame(){
+
+    fetch("/reset")
+
+    .then(response=>response.json())
+
+    .then(data=>{
+
+        alert(data.message);
+
+        location.reload();
+
+    });
+
+}
+
+</script>
+
+</body>
+
+</html>

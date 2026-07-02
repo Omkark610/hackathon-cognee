@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Who Wants to Be a Millionaire?</title>
+
+    <style>
+        body{
+            font-family:Arial;
+            text-align:center;
+            margin:40px;
+        }
+
+        button{
+            padding:10px 20px;
+            margin:10px;
+            font-size:18px;
+            cursor:pointer;
+        }
+
+        #score{
+            font-size:24px;
+            margin-bottom:20px;
+            color:green;
+        }
+
+        #result{
+            margin-top:20px;
+            font-size:22px;
+            font-weight:bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<h1>Guess the Animal</h1>
+
+<h2 id="score"></h2>
+
+<h3>{{ target.description }}</h3>
+
+{% for animal in options %}
+
+<button onclick="guess('{{ animal.name }}')">
+    {{ animal.name }}
+</button>
+
+{% endfor %}
+
+<br><br>
+
+<button onclick="resetScore()">Reset Score</button>
+
+<div id="result"></div>
+
+<script>
+
+const ANSWER="{{ target.name }}";
+
+let score = Number(localStorage.getItem("score") || 0);
+
+updateScore();
+
+function updateScore(){
+    document.getElementById("score").innerHTML="Score : "+score;
+}
+
+function guess(selected){
+
+    fetch("/check",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            selected:selected,
+            answer:ANSWER
+        })
+
+    })
+    .then(r=>r.json())
+    .then(data=>{
+
+        if(data.correct){
+            score++;
+            localStorage.setItem("score",score);
+        }
+
+        updateScore();
+
+        document.getElementById("result").innerHTML=data.message;
+
+        setTimeout(()=>{
+            location.reload();
+        },1200);
+
+    });
+
+}
+
+function resetScore(){
+
+    score=0;
+
+    localStorage.setItem("score",0);
+
+    updateScore();
+
+    document.getElementById("result").innerHTML="Score reset!";
+}
+
+</script>
+
+</body>
+
+</html>
